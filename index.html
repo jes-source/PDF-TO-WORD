@@ -129,34 +129,76 @@
                     </div>
                 </div>
 
-                <!-- Conversion Options Card -->
+                <!-- Conversion Mode & Options Card -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <h2 class="text-base font-semibold text-slate-900 mb-3">2. Formatting Options</h2>
+                    <h2 class="text-base font-semibold text-slate-900 mb-3">2. Conversion Mode &amp; Fidelity</h2>
                     
-                    <div class="space-y-3.5">
+                    <!-- Mode Selector Toggle -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+                        <label id="modeEditableLabel" class="relative flex flex-col p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition-all">
+                            <input type="radio" name="conversionMode" value="editable" checked class="sr-only">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-indigo-700 uppercase tracking-wide">Editable + Fonts</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600" id="modeEditableDot"></span>
+                            </div>
+                            <span class="text-xs text-slate-600 leading-snug">Preserves selectable text, exact fonts, sizes, bold/italic, colors &amp; embedded images.</span>
+                        </label>
+
+                        <label id="modeReplicaLabel" class="relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition-all">
+                            <input type="radio" name="conversionMode" value="replica" class="sr-only">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">100% Exact Replica</span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-300" id="modeReplicaDot"></span>
+                            </div>
+                            <span class="text-xs text-slate-600 leading-snug">High-DPI (2.5x) pixel-identical pages preserving complex tables, vectors &amp; custom fonts.</span>
+                        </label>
+                    </div>
+
+                    <!-- Editable Mode Options -->
+                    <div id="editableOptionsGroup" class="space-y-3.5 pt-3 border-t border-slate-100">
                         <label class="flex items-start space-x-3 cursor-pointer">
-                            <input type="checkbox" id="optMergeLines" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
+                            <input type="checkbox" id="optPreserveFonts" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
                             <div>
-                                <span class="text-sm font-medium text-slate-800 block">Smart Paragraph Merging</span>
-                                <span class="text-xs text-slate-500">Joins wrapped PDF lines into continuous editable Word paragraphs.</span>
+                                <span class="text-sm font-medium text-slate-800 block">Match Exact Fonts, Sizes &amp; Styles</span>
+                                <span class="text-xs text-slate-500">Maps PDF font families, point sizes, bold, italic &amp; left indents into Word.</span>
                             </div>
                         </label>
 
                         <label class="flex items-start space-x-3 cursor-pointer">
-                            <input type="checkbox" id="optDetectHeadings" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
+                            <input type="checkbox" id="optExtractImages" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
                             <div>
-                                <span class="text-sm font-medium text-slate-800 block">Auto-Detect Headings</span>
-                                <span class="text-xs text-slate-500">Maps larger font sizes to Word Heading 1, 2, and 3 styles.</span>
+                                <span class="text-sm font-medium text-slate-800 block">Extract &amp; Embed Original Images</span>
+                                <span class="text-xs text-slate-500">Extracts embedded graphics/photos from PDF pages into Word at scaled size.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start space-x-3 cursor-pointer">
+                            <input type="checkbox" id="optMergeLines" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
+                            <div>
+                                <span class="text-sm font-medium text-slate-800 block">Smart Paragraph Flow</span>
+                                <span class="text-xs text-slate-500">Joins wrapped lines with identical styling into continuous editable paragraphs.</span>
                             </div>
                         </label>
 
                         <label class="flex items-start space-x-3 cursor-pointer">
                             <input type="checkbox" id="optPageBreaks" checked class="mt-1 w-4 h-4 text-indigo-600 border-slate-300 rounded focus:ring-indigo-500">
                             <div>
-                                <span class="text-sm font-medium text-slate-800 block">Preserve Page Breaks</span>
-                                <span class="text-xs text-slate-500">Inserts explicit page breaks between original PDF pages.</span>
+                                <span class="text-sm font-medium text-slate-800 block">Match PDF Page Dimensions &amp; Breaks</span>
+                                <span class="text-xs text-slate-500">Sets Word page width/height to match PDF and keeps page breaks.</span>
                             </div>
                         </label>
+                    </div>
+
+                    <!-- Replica Mode Options -->
+                    <div id="replicaOptionsGroup" class="hidden space-y-3.5 pt-3 border-t border-slate-100">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                <span>Render Resolution (DPI Scale)</span>
+                                <span id="replicaScaleLabel" class="text-indigo-600 font-semibold">2.5x (~180 DPI)</span>
+                            </div>
+                            <input type="range" id="replicaScaleInput" min="1.5" max="3.0" step="0.5" value="2.5" class="w-full accent-indigo-600 cursor-pointer">
+                            <p class="text-xs text-slate-500 mt-1">Higher scale produces sharper text &amp; graphics in Word with slightly larger file size.</p>
+                        </div>
                     </div>
 
                     <!-- Primary Action Button -->
@@ -165,33 +207,33 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                             </svg>
-                            <span>Convert & Download .DOCX</span>
+                            <span>Convert &amp; Download .DOCX</span>
                         </button>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Right Column: Live Structure Preview -->
+            <!-- Right Column: Live Structure & Visual Preview -->
             <div class="lg:col-span-7 flex flex-col">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-grow flex flex-col overflow-hidden min-h-[480px]">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 flex-grow flex flex-col overflow-hidden min-h-[520px]">
                     
                     <!-- Preview Header -->
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60">
                         <div class="flex items-center space-x-2">
-                            <h2 class="text-base font-semibold text-slate-900">Document Structure Preview</h2>
-                            <span id="statsBadge" class="hidden px-2 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-md">
-                                0 blocks
+                            <h2 class="text-base font-semibold text-slate-900">Document Fidelity Preview</h2>
+                            <span id="statsBadge" class="hidden px-2.5 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-700 rounded-md">
+                                0 items
                             </span>
                         </div>
-                        <div class="flex items-center space-x-2 text-xs text-slate-500">
-                            <span class="inline-flex items-center"><span class="w-2 h-2 rounded-full bg-indigo-500 mr-1"></span>Heading</span>
-                            <span class="inline-flex items-center"><span class="w-2 h-2 rounded-full bg-slate-400 mr-1"></span>Paragraph</span>
+                        <div class="flex items-center space-x-3 text-xs text-slate-500">
+                            <span class="inline-flex items-center"><span class="w-2 h-2 rounded-full bg-indigo-500 mr-1.5"></span>Styled Text</span>
+                            <span class="inline-flex items-center"><span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5"></span>Embedded Image</span>
                         </div>
                     </div>
 
                     <!-- Preview Body -->
-                    <div id="previewContainer" class="p-6 flex-grow overflow-y-auto max-h-[650px] space-y-4">
+                    <div id="previewContainer" class="p-6 flex-grow overflow-y-auto max-h-[680px] space-y-4">
                         <!-- Empty State -->
                         <div id="emptyPreview" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
                             <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
@@ -201,7 +243,7 @@
                             </div>
                             <h3 class="text-sm font-semibold text-slate-800">No PDF Loaded Yet</h3>
                             <p class="text-xs text-slate-500 max-w-sm mt-1">
-                                Upload a PDF file on the left to inspect extracted headings, paragraphs, and page breaks before downloading your Word document.
+                                Upload a PDF file on the left to inspect extracted fonts, styles, embedded images, and page thumbnails before downloading your Word document.
                             </p>
                         </div>
 
@@ -236,9 +278,11 @@
         // Application State
         const state = {
             file: null,
+            pdfDoc: null,
             fileNameBase: 'converted-document',
-            rawPages: [],      // Raw extracted lines per page
-            structuredPages: [] // Processed headings & paragraphs
+            mode: 'editable',     // 'editable' | 'replica'
+            rawPages: [],         // Extracted styled lines, images, and dimensions per page
+            structuredPages: []   // Merged blocks ready for preview & docx export
         };
 
         // DOM Elements
@@ -254,9 +298,20 @@
         const progressPercent = document.getElementById('progressPercent');
         const downloadBtn = document.getElementById('downloadBtn');
 
-        // Option Checkboxes
+        // Mode & Options Elements
+        const modeRadios = document.querySelectorAll('input[name="conversionMode"]');
+        const modeEditableLabel = document.getElementById('modeEditableLabel');
+        const modeReplicaLabel = document.getElementById('modeReplicaLabel');
+        const modeEditableDot = document.getElementById('modeEditableDot');
+        const modeReplicaDot = document.getElementById('modeReplicaDot');
+        const editableOptionsGroup = document.getElementById('editableOptionsGroup');
+        const replicaOptionsGroup = document.getElementById('replicaOptionsGroup');
+        const replicaScaleInput = document.getElementById('replicaScaleInput');
+        const replicaScaleLabel = document.getElementById('replicaScaleLabel');
+
+        const optPreserveFonts = document.getElementById('optPreserveFonts');
+        const optExtractImages = document.getElementById('optExtractImages');
         const optMergeLines = document.getElementById('optMergeLines');
-        const optDetectHeadings = document.getElementById('optDetectHeadings');
         const optPageBreaks = document.getElementById('optPageBreaks');
 
         // Preview Elements
@@ -317,7 +372,50 @@
         }
 
         /**
-         * Event Listeners: Drag & Drop and File Input
+         * Mode Switcher & Option Listeners
+         */
+        modeRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                state.mode = e.target.value;
+                if (state.mode === 'editable') {
+                    modeEditableLabel.className = 'relative flex flex-col p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition-all';
+                    modeEditableDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600';
+                    modeReplicaLabel.className = 'relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition-all';
+                    modeReplicaDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+                    editableOptionsGroup.classList.remove('hidden');
+                    replicaOptionsGroup.classList.add('hidden');
+                } else {
+                    modeReplicaLabel.className = 'relative flex flex-col p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition-all';
+                    modeReplicaDot.className = 'w-2.5 h-2.5 rounded-full bg-indigo-600';
+                    modeEditableLabel.className = 'relative flex flex-col p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition-all';
+                    modeEditableDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-300';
+                    replicaOptionsGroup.classList.remove('hidden');
+                    editableOptionsGroup.classList.add('hidden');
+                }
+                if (state.rawPages.length > 0) {
+                    renderPreview();
+                }
+            });
+        });
+
+        replicaScaleInput.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            const dpi = Math.round(val * 72);
+            replicaScaleLabel.textContent = `${val.toFixed(1)}x (~${dpi} DPI)`;
+        });
+
+        // Re-process structure live whenever user toggles formatting checkboxes
+        [optPreserveFonts, optExtractImages, optMergeLines, optPageBreaks].forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                if (state.rawPages.length > 0) {
+                    buildStructuredDocument();
+                    renderPreview();
+                }
+            });
+        });
+
+        /**
+         * Drag & Drop and File Input Events
          */
         dropZone.addEventListener('click', () => fileInput.click());
 
@@ -345,17 +443,6 @@
         });
 
         resetBtn.addEventListener('click', resetApplication);
-
-        // Re-process structure live whenever user toggles formatting checkboxes
-        [optMergeLines, optDetectHeadings, optPageBreaks].forEach(checkbox => {
-            checkbox.addEventListener('change', () => {
-                if (state.rawPages.length > 0) {
-                    buildStructuredDocument();
-                    renderPreview();
-                }
-            });
-        });
-
         downloadBtn.addEventListener('click', generateAndDownloadDocx);
 
         /**
@@ -363,6 +450,7 @@
          */
         function resetApplication() {
             state.file = null;
+            state.pdfDoc = null;
             state.rawPages = [];
             state.structuredPages = [];
             fileInput.value = '';
@@ -379,19 +467,233 @@
         }
 
         /**
+         * Maps raw PDF internal font names (e.g., "BCDEEE+TimesNewRomanPS-BoldMT", "g_d0_f1")
+         * and PDF.js fontFamily metadata to clean Word-compatible font family + bold/italic flags.
+         */
+        function parsePdfFontStyle(rawFontName, styleObj) {
+            const combined = `${rawFontName || ''} ${(styleObj && styleObj.fontFamily) || ''}`.toLowerCase();
+            
+            const isBold = /bold|black|heavy|demi|semibold|extrabold|700|800|900/.test(combined);
+            const isItalic = /italic|oblique|slant/.test(combined);
+
+            let wordFont = 'Calibri';
+            if (/times|roman|georgia|garamond|cambria|palatino|serif/.test(combined) && !/sans/.test(combined)) {
+                if (/georgia/.test(combined)) wordFont = 'Georgia';
+                else if (/cambria/.test(combined)) wordFont = 'Cambria';
+                else if (/garamond/.test(combined)) wordFont = 'Garamond';
+                else wordFont = 'Times New Roman';
+            } else if (/courier|consolas|monaco|mono|menlo|typewriter/.test(combined)) {
+                if (/consolas/.test(combined)) wordFont = 'Consolas';
+                else wordFont = 'Courier New';
+            } else if (/arial|helvetica|verdana|tahoma|trebuchet|segoe|roboto|open sans|lato|sans/.test(combined)) {
+                if (/verdana/.test(combined)) wordFont = 'Verdana';
+                else if (/tahoma/.test(combined)) wordFont = 'Tahoma';
+                else if (/trebuchet/.test(combined)) wordFont = 'Trebuchet MS';
+                else if (/segoe/.test(combined)) wordFont = 'Segoe UI';
+                else wordFont = 'Arial';
+            } else if (/calibri/.test(combined)) {
+                wordFont = 'Calibri';
+            }
+
+            return {
+                fontFamily: wordFont,
+                bold: isBold,
+                italic: isItalic
+            };
+        }
+
+        /**
+         * Converts raw image data extracted from PDF.js page.objs into a PNG data URL & byte array
+         */
+        function pdfImageObjToPng(imgObj) {
+            try {
+                if (!imgObj || !imgObj.width || !imgObj.height) return null;
+                const width = imgObj.width;
+                const height = imgObj.height;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+
+                // Case 1: ImageBitmap or HTMLImageElement (modern PDF.js builds)
+                if (imgObj.bitmap) {
+                    ctx.drawImage(imgObj.bitmap, 0, 0, width, height);
+                } else if (imgObj.data) {
+                    // Case 2: Raw pixel buffer (RGB, RGBA, or Grayscale)
+                    const imgData = ctx.createImageData(width, height);
+                    const dest = imgData.data;
+                    const src = imgObj.data;
+                    const pixelCount = width * height;
+
+                    if (src.length === pixelCount * 4) {
+                        dest.set(src);
+                    } else if (src.length === pixelCount * 3) {
+                        for (let i = 0, j = 0; i < src.length; i += 3, j += 4) {
+                            dest[j] = src[i];
+                            dest[j + 1] = src[i + 1];
+                            dest[j + 2] = src[i + 2];
+                            dest[j + 3] = 255;
+                        }
+                    } else if (src.length === pixelCount) {
+                        for (let i = 0, j = 0; i < src.length; i++, j += 4) {
+                            dest[j] = src[i];
+                            dest[j + 1] = src[i];
+                            dest[j + 2] = src[i];
+                            dest[j + 3] = 255;
+                        }
+                    } else {
+                        return null;
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                } else {
+                    return null;
+                }
+
+                const dataUrl = canvas.toDataURL('image/png');
+                return {
+                    dataUrl,
+                    width,
+                    height
+                };
+            } catch (e) {
+                console.warn('Skipped non-standard PDF image object:', e);
+                return null;
+            }
+        }
+
+        /**
+         * Helper to resolve an object from PDF.js page.objs or page.commonObjs safely
+         */
+        function resolvePdfObject(pool, name) {
+            return new Promise((resolve) => {
+                if (!pool) return resolve(null);
+                try {
+                    if (pool.has(name)) {
+                        resolve(pool.get(name));
+                    } else {
+                        pool.get(name, (obj) => resolve(obj));
+                        // Safety timeout in case PDF.js never fires callback
+                        setTimeout(() => resolve(null), 400);
+                    }
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        /**
+         * Extracts embedded raster images and their approximate vertical Y positions from a PDF page
+         */
+        async function extractImagesFromPage(page, pageHeightPts) {
+            const images = [];
+            try {
+                const opList = await page.getOperatorList();
+                const OPS = pdfjsLib.OPS;
+                
+                // Track Current Transformation Matrix (CTM) stack to know where each image sits on the page
+                let ctm = [1, 0, 0, 1, 0, 0];
+                const ctmStack = [];
+
+                const multiplyCtm = (m1, m2) => [
+                    m1[0] * m2[0] + m1[2] * m2[1],
+                    m1[1] * m2[0] + m1[3] * m2[1],
+                    m1[0] * m2[2] + m1[2] * m2[3],
+                    m1[1] * m2[2] + m1[3] * m2[3],
+                    m1[0] * m2[4] + m1[2] * m2[5] + m1[4],
+                    m1[1] * m2[4] + m1[3] * m2[5] + m1[5]
+                ];
+
+                const seenNames = new Set();
+
+                for (let i = 0; i < opList.fnArray.length; i++) {
+                    const fn = opList.fnArray[i];
+                    const args = opList.argsArray[i];
+
+                    if (fn === OPS.save) {
+                        ctmStack.push([...ctm]);
+                    } else if (fn === OPS.restore) {
+                        if (ctmStack.length > 0) ctm = ctmStack.pop();
+                    } else if (fn === OPS.transform) {
+                        ctm = multiplyCtm(ctm, args);
+                    } else if (fn === OPS.paintImageXObject || fn === OPS.paintJpegXObject) {
+                        const objName = args[0];
+                        if (!objName || seenNames.has(objName + '_' + Math.round(ctm[5]))) continue;
+                        seenNames.add(objName + '_' + Math.round(ctm[5]));
+
+                        let imgObj = await resolvePdfObject(page.objs, objName);
+                        if (!imgObj && objName.startsWith('g_')) {
+                            imgObj = await resolvePdfObject(page.commonObjs, objName);
+                        }
+
+                        const converted = pdfImageObjToPng(imgObj);
+                        if (converted && converted.width >= 16 && converted.height >= 16) {
+                            // Rendered width/height in PDF points from transformation matrix
+                            const renderedW = Math.max(40, Math.abs(ctm[0]) || converted.width * 0.75);
+                            const renderedH = Math.max(30, Math.abs(ctm[3]) || converted.height * 0.75);
+                            const yTop = Math.min(pageHeightPts, Math.max(0, ctm[5] + renderedH));
+
+                            images.push({
+                                kind: 'image',
+                                dataUrl: converted.dataUrl,
+                                naturalWidth: converted.width,
+                                naturalHeight: converted.height,
+                                displayWidthPts: renderedW,
+                                displayHeightPts: renderedH,
+                                y: yTop,
+                                x: Math.max(0, ctm[4])
+                            });
+                        }
+                    } else if (fn === OPS.paintInlineImageXObject) {
+                        const inlineImg = args[0];
+                        const converted = pdfImageObjToPng(inlineImg);
+                        if (converted && converted.width >= 16 && converted.height >= 16) {
+                            const renderedW = Math.max(40, Math.abs(ctm[0]) || converted.width * 0.75);
+                            const renderedH = Math.max(30, Math.abs(ctm[3]) || converted.height * 0.75);
+                            images.push({
+                                kind: 'image',
+                                dataUrl: converted.dataUrl,
+                                naturalWidth: converted.width,
+                                naturalHeight: converted.height,
+                                displayWidthPts: renderedW,
+                                displayHeightPts: renderedH,
+                                y: Math.min(pageHeightPts, Math.max(0, ctm[5] + renderedH)),
+                                x: Math.max(0, ctm[4])
+                            });
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Image extraction warning on page:', err);
+            }
+            return images;
+        }
+
+        /**
+         * Renders a lightweight thumbnail canvas of a PDF page for visual preview
+         */
+        async function renderPageThumbnail(page, scale = 0.65) {
+            const viewport = page.getViewport({ scale });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            const ctx = canvas.getContext('2d');
+            await page.render({ canvasContext: ctx, viewport }).promise;
+            return canvas.toDataURL('image/jpeg', 0.82);
+        }
+
+        /**
          * Validate and Process Uploaded PDF
          */
         async function handleFileSelection(file) {
             hideBanner();
 
-            // Validate MIME type or file extension
             const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
             if (!isPdf) {
                 showBanner('error', 'Invalid File Format', 'Please upload a valid PDF (.pdf) document.');
                 return;
             }
 
-            // Ensure required libraries loaded from CDN
             if (!window.pdfjsLib || !window.docx) {
                 showBanner('error', 'Library Load Error', 'Required PDF or DOCX libraries failed to load. Please check your internet connection and refresh.');
                 return;
@@ -406,45 +708,61 @@
             downloadBtn.disabled = true;
 
             try {
-                updateProgress(10, 'Loading PDF into memory...');
+                updateProgress(8, 'Loading PDF into memory...');
                 const arrayBuffer = await file.arrayBuffer();
                 
                 const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
                 const pdfDoc = await loadingTask.promise;
+                state.pdfDoc = pdfDoc;
                 const numPages = pdfDoc.numPages;
 
                 fileMetaEl.textContent = `${formatBytes(file.size)} • ${numPages} ${numPages === 1 ? 'page' : 'pages'}`;
 
                 state.rawPages = [];
                 let totalExtractedChars = 0;
+                let totalExtractedImages = 0;
 
-                // Extract text items page by page
                 for (let pageNum = 1; pageNum <= numPages; pageNum++) {
-                    const pct = 10 + ((pageNum / numPages) * 75);
-                    updateProgress(pct, `Extracting text from page ${pageNum} of ${numPages}...`);
+                    const pct = 10 + ((pageNum / numPages) * 80);
+                    updateProgress(pct, `Extracting fonts, text & images from page ${pageNum} of ${numPages}...`);
 
                     const page = await pdfDoc.getPage(pageNum);
-                    const textContent = await page.getTextContent();
-                    const lines = extractLinesFromPage(textContent);
+                    const viewport = page.getViewport({ scale: 1.0 });
                     
+                    // Render thumbnail so page objects are also decoded into page.objs
+                    const thumbnailUrl = await renderPageThumbnail(page, 0.75);
+                    
+                    // Extract text with full font metadata
+                    const textContent = await page.getTextContent();
+                    const lines = extractStyledLinesFromPage(textContent, viewport.width);
+                    
+                    // Extract embedded images
+                    const images = await extractImagesFromPage(page, viewport.height);
+
                     lines.forEach(l => totalExtractedChars += l.text.length);
+                    totalExtractedImages += images.length;
+
                     state.rawPages.push({
                         pageNumber: pageNum,
-                        lines: lines
+                        widthPts: viewport.width,
+                        heightPts: viewport.height,
+                        thumbnailUrl,
+                        lines,
+                        images
                     });
                 }
 
-                updateProgress(92, 'Analyzing headings & paragraph layout...');
+                updateProgress(95, 'Reconstructing layout & styles...');
                 buildStructuredDocument();
                 renderPreview();
 
                 updateProgress(100, 'Ready to convert!');
                 downloadBtn.disabled = false;
 
-                if (totalExtractedChars === 0) {
-                    showBanner('info', 'No Selectable Text Found', 'This PDF appears to contain scanned images rather than selectable text. An empty or minimal Word document will be produced.');
+                if (totalExtractedChars === 0 && totalExtractedImages === 0) {
+                    showBanner('info', 'Empty or Scanned PDF Detected', 'Switch to "100% Exact Replica" mode if this PDF contains scanned pages or vector-only text.');
                 } else {
-                    showBanner('success', 'PDF Parsed Successfully', `Extracted ${numPages} page(s). Review the detected structure on the right and click Download.`);
+                    showBanner('success', 'PDF Analyzed with Full Style Fidelity', `Extracted ${numPages} page(s), ${totalExtractedImages} embedded image(s), and exact font styles.`);
                 }
 
             } catch (err) {
@@ -455,29 +773,37 @@
         }
 
         /**
-         * Groups raw PDF.js text items into horizontal lines sorted top-to-bottom, left-to-right
+         * Groups raw PDF.js text items into horizontal lines while preserving per-run font family, size, bold, italic, and X coordinates
          */
-        function extractLinesFromPage(textContent) {
+        function extractStyledLinesFromPage(textContent, pageWidthPts) {
+            const stylesMap = textContent.styles || {};
             const items = textContent.items.filter(item => item.str && item.str.trim().length > 0);
             if (items.length === 0) return [];
 
-            // Map items with coordinates and approximate font size
             const mapped = items.map(item => {
-                // transform[0] or transform[3] holds scaling/font height
-                const fontSize = Math.round(Math.abs(item.transform[3] || item.transform[0] || 12));
+                // Compute true font size from transform matrix [a, b, c, d, e, f]
+                const scaleX = Math.hypot(item.transform[0], item.transform[1]);
+                const scaleY = Math.hypot(item.transform[2], item.transform[3]);
+                const fontSize = Math.max(6, Math.round((scaleY || scaleX || 11) * 10) / 10);
+                
                 const x = item.transform[4];
                 const y = item.transform[5];
+                const styleMeta = stylesMap[item.fontName] || {};
+                const parsedFont = parsePdfFontStyle(item.fontName, styleMeta);
+
                 return {
                     str: item.str,
-                    x: x,
-                    y: y,
+                    x,
+                    y,
                     width: item.width || 0,
-                    fontSize: fontSize,
-                    fontName: item.fontName || ''
+                    fontSize,
+                    fontFamily: parsedFont.fontFamily,
+                    bold: parsedFont.bold,
+                    italic: parsedFont.italic
                 };
             });
 
-            // Sort top-to-bottom (higher Y is higher up in PDF coordinates), then left-to-right
+            // Sort top-to-bottom (higher Y first), then left-to-right
             mapped.sort((a, b) => {
                 if (Math.abs(a.y - b.y) > 4) {
                     return b.y - a.y;
@@ -485,7 +811,7 @@
                 return a.x - b.x;
             });
 
-            // Cluster items on the same horizontal baseline into lines
+            // Cluster items sharing the same horizontal baseline into lines
             const lines = [];
             let currentLine = null;
 
@@ -502,7 +828,7 @@
                         currentLine.items.push(item);
                         currentLine.maxFontSize = Math.max(currentLine.maxFontSize, item.fontSize);
                     } else {
-                        lines.push(finalizeLine(currentLine));
+                        lines.push(finalizeStyledLine(currentLine, pageWidthPts));
                         currentLine = {
                             y: item.y,
                             maxFontSize: item.fontSize,
@@ -512,106 +838,149 @@
                 }
             }
             if (currentLine) {
-                lines.push(finalizeLine(currentLine));
+                lines.push(finalizeStyledLine(currentLine, pageWidthPts));
             }
 
             return lines;
         }
 
         /**
-         * Joins sorted items within a single line, inserting spaces where horizontal gaps exist
+         * Combines adjacent text items on the same line into styled TextRuns (preserving mixed bold/italic/fonts within a single line)
          */
-        function finalizeLine(lineObj) {
+        function finalizeStyledLine(lineObj, pageWidthPts) {
             lineObj.items.sort((a, b) => a.x - b.x);
-            let text = '';
+            
+            const runs = [];
+            let fullText = '';
             let prevEnd = null;
+            const startX = lineObj.items[0].x;
+            const lastItem = lineObj.items[lineObj.items.length - 1];
+            const endX = lastItem.x + lastItem.width;
 
             for (const item of lineObj.items) {
+                let prefixSpace = '';
                 if (prevEnd !== null) {
                     const gap = item.x - prevEnd;
-                    // Add space if there is a noticeable gap and neither side already has a space
-                    if (gap > 2 && !text.endsWith(' ') && !item.str.startsWith(' ')) {
-                        text += ' ';
+                    if (gap > 2 && !fullText.endsWith(' ') && !item.str.startsWith(' ')) {
+                        prefixSpace = ' ';
                     }
                 }
-                text += item.str;
+
+                const chunkText = prefixSpace + item.str;
+                fullText += chunkText;
                 prevEnd = item.x + item.width;
+
+                // Merge into previous run if font properties match
+                const prevRun = runs[runs.length - 1];
+                if (
+                    prevRun &&
+                    prevRun.fontFamily === item.fontFamily &&
+                    prevRun.fontSize === item.fontSize &&
+                    prevRun.bold === item.bold &&
+                    prevRun.italic === item.italic
+                ) {
+                    prevRun.text += chunkText;
+                } else {
+                    runs.push({
+                        text: chunkText,
+                        fontFamily: item.fontFamily,
+                        fontSize: item.fontSize,
+                        bold: item.bold,
+                        italic: item.italic
+                    });
+                }
+            }
+
+            // Detect approximate horizontal alignment (left, center, right)
+            let alignment = 'left';
+            const lineWidth = endX - startX;
+            const leftMargin = startX;
+            const rightMargin = Math.max(0, pageWidthPts - endX);
+
+            if (lineWidth < pageWidthPts * 0.72) {
+                if (Math.abs(leftMargin - rightMargin) < 22 && leftMargin > 75) {
+                    alignment = 'center';
+                } else if (rightMargin < 65 && leftMargin > pageWidthPts * 0.45) {
+                    alignment = 'right';
+                }
             }
 
             return {
-                text: text.replace(/\s+/g, ' ').trim(),
+                kind: 'text',
+                text: fullText.replace(/\s+/g, ' ').trim(),
+                runs,
                 y: lineObj.y,
-                fontSize: lineObj.maxFontSize
+                x: startX,
+                alignment,
+                fontSize: lineObj.maxFontSize,
+                primaryFont: runs[0]?.fontFamily || 'Calibri',
+                primaryBold: runs[0]?.bold || false,
+                primaryItalic: runs[0]?.italic || false
             };
         }
 
         /**
-         * Determines dominant body font size across the document and builds headings & paragraphs
+         * Combines styled text lines and embedded images in true top-to-bottom reading order
          */
         function buildStructuredDocument() {
             const mergeLines = optMergeLines.checked;
-            const detectHeadings = optDetectHeadings.checked;
+            const includeImages = optExtractImages.checked;
 
-            // 1. Calculate modal (most common) font size to identify standard body text
-            const fontCounts = {};
-            state.rawPages.forEach(page => {
-                page.lines.forEach(line => {
-                    const fs = line.fontSize;
-                    fontCounts[fs] = (fontCounts[fs] || 0) + line.text.length;
-                });
-            });
-
-            let bodyFontSize = 12;
-            let maxChars = 0;
-            for (const [size, count] of Object.entries(fontCounts)) {
-                if (count > maxChars) {
-                    maxChars = count;
-                    bodyFontSize = Number(size);
-                }
-            }
-
-            // 2. Classify lines and optionally merge consecutive body lines into paragraphs
             state.structuredPages = state.rawPages.map(page => {
+                // Combine text lines and images and sort by Y coordinate descending (top to bottom)
+                const combined = [...page.lines];
+                if (includeImages && page.images && page.images.length > 0) {
+                    combined.push(...page.images);
+                }
+                combined.sort((a, b) => b.y - a.y);
+
                 const blocks = [];
                 let currentBlock = null;
 
-                for (let i = 0; i < page.lines.length; i++) {
-                    const line = page.lines[i];
-                    if (!line.text) continue;
-
-                    // Determine semantic block type based on font size relative to body text
-                    let type = 'paragraph';
-                    if (detectHeadings && line.text.length < 140) {
-                        if (line.fontSize >= bodyFontSize * 1.55) {
-                            type = 'h1';
-                        } else if (line.fontSize >= bodyFontSize * 1.28) {
-                            type = 'h2';
-                        } else if (line.fontSize >= bodyFontSize * 1.12) {
-                            type = 'h3';
+                for (const item of combined) {
+                    if (item.kind === 'image') {
+                        if (currentBlock) {
+                            blocks.push(currentBlock);
+                            currentBlock = null;
                         }
+                        blocks.push(item);
+                        continue;
                     }
 
-                    // Decide whether to merge with the previous paragraph block
+                    if (!item.text) continue;
+
+                    // Merge consecutive text lines if Smart Paragraph Flow is enabled and styles/alignment match
                     if (
                         mergeLines &&
                         currentBlock &&
-                        currentBlock.type === 'paragraph' &&
-                        type === 'paragraph'
+                        currentBlock.kind === 'text' &&
+                        currentBlock.alignment === item.alignment &&
+                        Math.abs(currentBlock.fontSize - item.fontSize) <= 0.6 &&
+                        currentBlock.primaryFont === item.primaryFont &&
+                        currentBlock.primaryBold === item.primaryBold
                     ) {
-                        const verticalGap = currentBlock.lastY - line.y;
-                        const normalLineHeight = line.fontSize * 1.85;
+                        const verticalGap = currentBlock.lastY - item.y;
+                        const normalLineHeight = item.fontSize * 1.85;
                         const endsWithSentencePunctuation = /[.!?:]$/.test(currentBlock.text);
-                        const isBullet = /^([•\-\*\u2022]|\d+[\.\)])\s/.test(line.text);
+                        const isBullet = /^([•\-\*\u2022]|\d+[\.\)])\s/.test(item.text);
 
-                        // Merge if vertical spacing is tight and not a new bullet point
                         if (verticalGap > 0 && verticalGap <= normalLineHeight && !isBullet && !(endsWithSentencePunctuation && currentBlock.text.length < 65)) {
-                            // Handle hyphenated word breaks at end of line
                             if (currentBlock.text.endsWith('-')) {
-                                currentBlock.text = currentBlock.text.slice(0, -1) + line.text;
+                                currentBlock.text = currentBlock.text.slice(0, -1) + item.text;
+                                const lastRun = currentBlock.runs[currentBlock.runs.length - 1];
+                                if (lastRun) lastRun.text = lastRun.text.replace(/-$/, '');
                             } else {
-                                currentBlock.text += ' ' + line.text;
+                                currentBlock.text += ' ' + item.text;
+                                currentBlock.runs.push({
+                                    text: ' ',
+                                    fontFamily: item.primaryFont,
+                                    fontSize: item.fontSize,
+                                    bold: item.primaryBold,
+                                    italic: item.primaryItalic
+                                });
                             }
-                            currentBlock.lastY = line.y;
+                            currentBlock.runs.push(...item.runs);
+                            currentBlock.lastY = item.y;
                             continue;
                         }
                     }
@@ -621,10 +990,16 @@
                     }
 
                     currentBlock = {
-                        type: type,
-                        text: line.text,
-                        fontSize: line.fontSize,
-                        lastY: line.y
+                        kind: 'text',
+                        text: item.text,
+                        runs: [...item.runs],
+                        fontSize: item.fontSize,
+                        primaryFont: item.primaryFont,
+                        primaryBold: item.primaryBold,
+                        primaryItalic: item.primaryItalic,
+                        alignment: item.alignment,
+                        x: item.x,
+                        lastY: item.y
                     };
                 }
 
@@ -634,13 +1009,16 @@
 
                 return {
                     pageNumber: page.pageNumber,
-                    blocks: blocks
+                    widthPts: page.widthPts,
+                    heightPts: page.heightPts,
+                    thumbnailUrl: page.thumbnailUrl,
+                    blocks
                 };
             });
         }
 
         /**
-         * Renders the extracted structure into the right-hand preview pane
+         * Renders live preview showing either exact page thumbnails (Replica Mode) or styled text + extracted images (Editable Mode)
          */
         function renderPreview() {
             const preservePageBreaks = optPageBreaks.checked;
@@ -656,40 +1034,75 @@
                 const pageCard = document.createElement('div');
                 pageCard.className = 'bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-3';
 
-                // Page header badge
                 const pageHeader = document.createElement('div');
                 pageHeader.className = 'flex items-center justify-between pb-2 border-b border-slate-100 text-xs font-medium text-slate-400';
-                pageHeader.innerHTML = `<span>PAGE ${page.pageNumber}</span><span>${page.blocks.length} blocks</span>`;
+                const imgCount = page.blocks.filter(b => b.kind === 'image').length;
+                pageHeader.innerHTML = `
+                    <span>PAGE ${page.pageNumber} (${Math.round(page.widthPts)}×${Math.round(page.heightPts)} pt)</span>
+                    <span>${page.blocks.length} items${imgCount > 0 ? ` • ${imgCount} image(s)` : ''}</span>
+                `;
                 pageCard.appendChild(pageHeader);
 
-                if (page.blocks.length === 0) {
-                    const emptyNote = document.createElement('p');
-                    emptyNote.className = 'text-xs italic text-slate-400 py-2';
-                    emptyNote.textContent = '(No selectable text on this page)';
-                    pageCard.appendChild(emptyNote);
+                if (state.mode === 'replica') {
+                    // Show high-fidelity page preview thumbnail
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'flex flex-col items-center bg-slate-100/70 p-4 rounded-lg border border-slate-200';
+                    const img = document.createElement('img');
+                    img.src = page.thumbnailUrl;
+                    img.alt = `Page ${page.pageNumber} Visual Replica`;
+                    img.className = 'max-h-[420px] w-auto rounded shadow-sm border border-slate-300';
+                    wrapper.appendChild(img);
+                    pageCard.appendChild(wrapper);
                 } else {
-                    page.blocks.forEach(block => {
-                        const el = document.createElement('div');
-                        el.className = 'group relative pl-3 border-l-2 transition-colors';
+                    // Show reconstructed styled text runs & extracted images
+                    if (page.blocks.length === 0) {
+                        const emptyNote = document.createElement('p');
+                        emptyNote.className = 'text-xs italic text-slate-400 py-2';
+                        emptyNote.textContent = '(No selectable text or raster images found — try "100% Exact Replica" mode)';
+                        pageCard.appendChild(emptyNote);
+                    } else {
+                        page.blocks.forEach(block => {
+                            if (block.kind === 'image') {
+                                const imgBox = document.createElement('div');
+                                imgBox.className = 'pl-3 border-l-2 border-emerald-500 py-1';
+                                const badge = document.createElement('span');
+                                badge.className = 'inline-block text-[10px] font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded mb-1.5';
+                                badge.textContent = `Embedded Image (${Math.round(block.displayWidthPts)}×${Math.round(block.displayHeightPts)} pt)`;
+                                
+                                const img = document.createElement('img');
+                                img.src = block.dataUrl;
+                                img.className = 'max-h-48 w-auto rounded-lg border border-slate-200 shadow-xs';
+                                
+                                imgBox.appendChild(badge);
+                                imgBox.appendChild(img);
+                                pageCard.appendChild(imgBox);
+                            } else {
+                                const el = document.createElement('div');
+                                el.className = 'pl-3 border-l-2 border-indigo-400 text-slate-800 leading-relaxed break-words';
+                                if (block.alignment === 'center') el.classList.add('text-center');
+                                if (block.alignment === 'right') el.classList.add('text-right');
 
-                        if (block.type === 'h1') {
-                            el.classList.add('border-indigo-600', 'text-lg', 'font-bold', 'text-slate-900', 'pt-1');
-                        } else if (block.type === 'h2') {
-                            el.classList.add('border-indigo-400', 'text-base', 'font-semibold', 'text-slate-800', 'pt-0.5');
-                        } else if (block.type === 'h3') {
-                            el.classList.add('border-indigo-300', 'text-sm', 'font-semibold', 'text-slate-800');
-                        } else {
-                            el.classList.add('border-slate-200', 'text-sm', 'text-slate-600', 'leading-relaxed');
-                        }
-
-                        el.textContent = block.text;
-                        pageCard.appendChild(el);
-                    });
+                                block.runs.forEach(run => {
+                                    const span = document.createElement('span');
+                                    span.textContent = run.text;
+                                    if (optPreserveFonts.checked) {
+                                        span.style.fontFamily = `"${run.fontFamily}", sans-serif`;
+                                        span.style.fontSize = `${Math.min(26, Math.max(10, run.fontSize))}px`;
+                                        if (run.bold) span.style.fontWeight = '700';
+                                        if (run.italic) span.style.fontStyle = 'italic';
+                                    } else {
+                                        span.className = 'text-sm text-slate-700';
+                                    }
+                                    el.appendChild(span);
+                                });
+                                pageCard.appendChild(el);
+                            }
+                        });
+                    }
                 }
 
                 documentPreviewContent.appendChild(pageCard);
 
-                // Visual Page Break Indicator
                 if (preservePageBreaks && idx < state.structuredPages.length - 1) {
                     const divider = document.createElement('div');
                     divider.className = 'flex items-center justify-center space-x-2 text-[11px] font-medium text-indigo-500 uppercase tracking-wider';
@@ -698,15 +1111,29 @@
                 }
             });
 
-            statsBadge.textContent = `${totalBlocks} blocks`;
+            statsBadge.textContent = `${totalBlocks} items`;
             statsBadge.classList.remove('hidden');
         }
 
         /**
-         * Builds a valid .docx file using docx.js and triggers download via FileSaver.js
+         * Converts a base64 data URL into a Uint8Array for docx.js ImageRun
+         */
+        function dataUrlToUint8Array(dataUrl) {
+            const base64 = dataUrl.split(',')[1];
+            const binary = atob(base64);
+            const len = binary.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        /**
+         * Builds the .docx file in either Editable Fidelity Mode or 100% Exact Visual Replica Mode
          */
         async function generateAndDownloadDocx() {
-            if (!state.structuredPages || state.structuredPages.length === 0) return;
+            if (!state.pdfDoc || !state.structuredPages || state.structuredPages.length === 0) return;
 
             const originalBtnHtml = downloadBtn.innerHTML;
             downloadBtn.disabled = true;
@@ -715,101 +1142,220 @@
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
-                <span>Generating .DOCX...</span>
+                <span>Building .DOCX...</span>
             `;
 
             try {
-                const { Document, Packer, Paragraph, TextRun, HeadingLevel, PageBreak } = window.docx;
-                const preservePageBreaks = optPageBreaks.checked;
-                const docChildren = [];
+                const { Document, Packer, Paragraph, TextRun, ImageRun, AlignmentType, PageBreak } = window.docx;
 
-                state.structuredPages.forEach((page, pageIndex) => {
-                    page.blocks.forEach(block => {
-                        if (block.type === 'h1') {
-                            docChildren.push(
-                                new Paragraph({
-                                    text: block.text,
-                                    heading: HeadingLevel.HEADING_1,
-                                    spacing: { before: 240, after: 120 }
-                                })
-                            );
-                        } else if (block.type === 'h2') {
-                            docChildren.push(
-                                new Paragraph({
-                                    text: block.text,
-                                    heading: HeadingLevel.HEADING_2,
-                                    spacing: { before: 200, after: 100 }
-                                })
-                            );
-                        } else if (block.type === 'h3') {
-                            docChildren.push(
-                                new Paragraph({
-                                    text: block.text,
-                                    heading: HeadingLevel.HEADING_3,
-                                    spacing: { before: 160, after: 80 }
-                                })
-                            );
-                        } else {
-                            docChildren.push(
-                                new Paragraph({
-                                    children: [
-                                        new TextRun({
-                                            text: block.text,
-                                            font: "Calibri",
-                                            size: 22 // 11pt (half-points in docx.js)
+                // Use first page's PDF dimensions (1 PDF point = 20 TWIPs in OpenXML)
+                const firstPage = state.structuredPages[0];
+                const pageWidthTwips = Math.round((firstPage.widthPts || 612) * 20);
+                const pageHeightTwips = Math.round((firstPage.heightPts || 792) * 20);
+
+                if (state.mode === 'replica') {
+                    // =========================================================================
+                    // MODE B: 100% EXACT VISUAL REPLICA (High-DPI Full-Page Canvas -> .DOCX)
+                    // =========================================================================
+                    const renderScale = parseFloat(replicaScaleInput.value) || 2.5;
+                    const numPages = state.pdfDoc.numPages;
+                    const docChildren = [];
+
+                    for (let pageNum = 1; pageNum <= numPages; pageNum++) {
+                        updateProgress((pageNum / numPages) * 95, `Rendering high-DPI replica page ${pageNum} of ${numPages}...`);
+                        
+                        const page = await state.pdfDoc.getPage(pageNum);
+                        const baseViewport = page.getViewport({ scale: 1.0 });
+                        const hdViewport = page.getViewport({ scale: renderScale });
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = hdViewport.width;
+                        canvas.height = hdViewport.height;
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Fill white background so transparent PDFs render cleanly
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        await page.render({ canvasContext: ctx, viewport: hdViewport }).promise;
+                        const pngDataUrl = canvas.toDataURL('image/png');
+                        const imageBytes = dataUrlToUint8Array(pngDataUrl);
+
+                        // Convert PDF points (72 DPI) to CSS pixels (96 DPI) for docx ImageRun transformation
+                        const widthPx = Math.round(baseViewport.width * (96 / 72));
+                        const heightPx = Math.round(baseViewport.height * (96 / 72));
+
+                        docChildren.push(
+                            new Paragraph({
+                                spacing: { before: 0, after: 0, line: 240 },
+                                children: [
+                                    new ImageRun({
+                                        data: imageBytes,
+                                        transformation: {
+                                            width: widthPx,
+                                            height: heightPx
+                                        }
+                                    })
+                                ]
+                            })
+                        );
+
+                        if (pageNum < numPages) {
+                            docChildren.push(new Paragraph({ children: [new PageBreak()] }));
+                        }
+                    }
+
+                    updateProgress(98, 'Packaging .DOCX archive...');
+                    const doc = new Document({
+                        creator: "DocuShift Exact Replica Converter",
+                        title: state.fileNameBase,
+                        sections: [{
+                            properties: {
+                                page: {
+                                    size: {
+                                        width: pageWidthTwips,
+                                        height: pageHeightTwips
+                                    },
+                                    margin: {
+                                        top: 0,
+                                        right: 0,
+                                        bottom: 0,
+                                        left: 0
+                                    }
+                                }
+                            },
+                            children: docChildren
+                        }]
+                    });
+
+                    const blob = await Packer.toBlob(doc);
+                    triggerDownload(blob, `${state.fileNameBase}-exact-replica.docx`);
+
+                } else {
+                    // =========================================================================
+                    // MODE A: EDITABLE LAYOUT + EXACT FONTS, SIZES, STYLES & EMBEDDED IMAGES
+                    // =========================================================================
+                    const preserveFonts = optPreserveFonts.checked;
+                    const preservePageBreaks = optPageBreaks.checked;
+                    const docChildren = [];
+
+                    // Standard 0.75 inch (1080 twips) margins for editable document
+                    const marginTwips = 1080;
+                    const maxContentWidthPts = Math.max(200, (firstPage.widthPts || 612) - 108);
+
+                    state.structuredPages.forEach((page, pageIndex) => {
+                        page.blocks.forEach(block => {
+                            if (block.kind === 'image') {
+                                try {
+                                    const imgBytes = dataUrlToUint8Array(block.dataUrl);
+                                    // Scale image proportionally so it fits within page margins while preserving aspect ratio
+                                    let targetPtsW = block.displayWidthPts;
+                                    let targetPtsH = block.displayHeightPts;
+                                    if (targetPtsW > maxContentWidthPts) {
+                                        const ratio = maxContentWidthPts / targetPtsW;
+                                        targetPtsW = maxContentWidthPts;
+                                        targetPtsH = targetPtsH * ratio;
+                                    }
+                                    const widthPx = Math.max(24, Math.round(targetPtsW * (96 / 72)));
+                                    const heightPx = Math.max(24, Math.round(targetPtsH * (96 / 72)));
+
+                                    docChildren.push(
+                                        new Paragraph({
+                                            spacing: { before: 120, after: 160 },
+                                            children: [
+                                                new ImageRun({
+                                                    data: imgBytes,
+                                                    transformation: {
+                                                        width: widthPx,
+                                                        height: heightPx
+                                                    }
+                                                })
+                                            ]
                                         })
-                                    ],
-                                    spacing: { after: 140, line: 276 }
-                                })
-                            );
+                                    );
+                                } catch (imgErr) {
+                                    console.warn('Skipped embedding an image:', imgErr);
+                                }
+                            } else {
+                                // Map alignment
+                                let docxAlign = AlignmentType.LEFT;
+                                if (block.alignment === 'center') docxAlign = AlignmentType.CENTER;
+                                else if (block.alignment === 'right') docxAlign = AlignmentType.RIGHT;
+
+                                // Preserve extra left indentation if text is indented past standard left margin (54pt)
+                                const extraIndentPts = Math.max(0, (block.x || 54) - 54);
+                                const leftIndentTwips = (docxAlign === AlignmentType.LEFT && extraIndentPts > 12 && extraIndentPts < 300)
+                                    ? Math.round(extraIndentPts * 20)
+                                    : 0;
+
+                                const textRuns = block.runs.map(run => {
+                                    if (preserveFonts) {
+                                        return new TextRun({
+                                            text: run.text,
+                                            font: run.fontFamily,
+                                            size: Math.max(12, Math.round(run.fontSize * 2)), // docx uses half-points
+                                            bold: run.bold,
+                                            italics: run.italic
+                                        });
+                                    } else {
+                                        return new TextRun({
+                                            text: run.text,
+                                            font: "Calibri",
+                                            size: 22
+                                        });
+                                    }
+                                });
+
+                                docChildren.push(
+                                    new Paragraph({
+                                        alignment: docxAlign,
+                                        indent: leftIndentTwips > 0 ? { left: leftIndentTwips } : undefined,
+                                        spacing: {
+                                            after: Math.round((block.fontSize || 11) * 12),
+                                            line: 276
+                                        },
+                                        children: textRuns
+                                    })
+                                );
+                            }
+                        });
+
+                        if (preservePageBreaks && pageIndex < state.structuredPages.length - 1) {
+                            docChildren.push(new Paragraph({ children: [new PageBreak()] }));
                         }
                     });
 
-                    // Insert explicit page break between pages if enabled
-                    if (preservePageBreaks && pageIndex < state.structuredPages.length - 1) {
-                        docChildren.push(
-                            new Paragraph({
-                                children: [new PageBreak()]
-                            })
-                        );
+                    if (docChildren.length === 0) {
+                        docChildren.push(new Paragraph({ text: "" }));
                     }
-                });
 
-                // Ensure document always has at least one paragraph
-                if (docChildren.length === 0) {
-                    docChildren.push(new Paragraph({ text: "" }));
-                }
-
-                const doc = new Document({
-                    creator: "DocuShift Client-Side Converter",
-                    title: state.fileNameBase,
-                    sections: [
-                        {
-                            properties: {},
+                    const doc = new Document({
+                        creator: "DocuShift Client-Side Converter",
+                        title: state.fileNameBase,
+                        sections: [{
+                            properties: {
+                                page: {
+                                    size: {
+                                        width: pageWidthTwips,
+                                        height: pageHeightTwips
+                                    },
+                                    margin: {
+                                        top: marginTwips,
+                                        right: marginTwips,
+                                        bottom: marginTwips,
+                                        left: marginTwips
+                                    }
+                                }
+                            },
                             children: docChildren
-                        }
-                    ]
-                });
+                        }]
+                    });
 
-                const blob = await Packer.toBlob(doc);
-                const outputFileName = `${state.fileNameBase}.docx`;
-
-                // Trigger file download via FileSaver.js or native Blob URL fallback
-                if (window.saveAs) {
-                    saveAs(blob, outputFileName);
-                } else {
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.download = outputFileName;
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
+                    const blob = await Packer.toBlob(doc);
+                    triggerDownload(blob, `${state.fileNameBase}.docx`);
                 }
 
-                showBanner('success', 'Download Started', `Your Word document "${outputFileName}" has been generated and downloaded.`);
-
+                updateProgress(100, 'Conversion complete!');
             } catch (err) {
                 console.error('DOCX Generation Error:', err);
                 showBanner('error', 'Conversion Error', 'Failed to generate the Word document: ' + (err.message || 'Unknown error'));
@@ -817,6 +1363,22 @@
                 downloadBtn.disabled = false;
                 downloadBtn.innerHTML = originalBtnHtml;
             }
+        }
+
+        function triggerDownload(blob, outputFileName) {
+            if (window.saveAs) {
+                saveAs(blob, outputFileName);
+            } else {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = outputFileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+            showBanner('success', 'Download Started', `Your Word document "${outputFileName}" has been generated and downloaded.`);
         }
     </script>
 </body>
